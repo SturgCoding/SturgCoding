@@ -1,494 +1,294 @@
-import datetime
+"""
+Fetches GitHub stats and re-renders dark_mode.svg / light_mode.svg.
+
+Runs daily from .github/workflows/build.yaml.
+
+Environment:
+  ACCESS_TOKEN  Fine-grained PAT, read-only. Repository access: All repositories.
+                Repository permissions: Metadata (read), Contents (read).
+                Needed so private and contributed repos are counted.
+  USER_NAME     GitHub login. In Actions this is set from github.repository_owner.
+
+Lines-of-code is expensive (every commit of every repo), so per-repo results are cached in
+cache/<sha256(login)>.txt and a repo is only re-crawled when its commit count changes.
+Repo names are stored hashed so the cache doesn't publish the names of private repos.
+"""
+import datetime as dt
 import hashlib
 import os
+import sys
 import time
+from collections import Counter
+from dataclasses import dataclass
 
 import requests
-from dateutil import relativedelta
-from lxml import etree
 
-# Fine-grained personal access token with All Repositories access:
-# Account permissions: read:Followers, read:Starring, read:Watching
-# Repository permissions: read:Commit statuses, read:Contents, read:Issues, read:Metadata, read:Pull Requests
-# Issues and pull requests permissions not needed at the moment, but may be used in the future
-HEADERS = {'authorization': 'token '+ os.environ['ACCESS_TOKEN']}
-USER_NAME = os.environ['USER_NAME'] # 'SturgCoding'
-QUERY_COUNT = {'user_getter': 0, 'follower_getter': 0, 'graph_repos_stars': 0, 'recursive_loc': 0, 'graph_commits': 0, 'loc_query': 0}
+import datasheet
 
+API = 'https://api.github.com/graphql'
+CACHE_DIR = 'cache'
+ARCHIVE_FILE = os.path.join(CACHE_DIR, 'repository_archive.txt')
+COMMENT_LINES = 7  # free-text header lines at the top of the cache file
+ALL_AFFILIATIONS = ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER']
+RETRY_STATUS = {403, 429, 502, 503, 504}  # secondary rate limit + gateway timeouts
 
-def daily_readme(birthday):
-    """
-    Returns the length of time since I was born
-    e.g. 'XX years, XX months, XX days'
-    """
-    diff = relativedelta.relativedelta(datetime.datetime.today(), birthday)  # noqa: DTZ002
-    return '{} {}, {} {}, {} {}{}'.format(
-        diff.years, 'year' + format_plural(diff.years), 
-        diff.months, 'month' + format_plural(diff.months), 
-        diff.days, 'day' + format_plural(diff.days),
-        ' 🎂' if (diff.months == 0 and diff.days == 0) else '')
+USER_NAME = os.environ.get('USER_NAME') or os.environ.get('GITHUB_REPOSITORY_OWNER') or 'SturgCoding'
+SESSION = requests.Session()
+QUERY_COUNT = Counter()
 
 
-def format_plural(unit):
-    """
-    Returns a properly formatted number
-    e.g.
-    'day' + format_plural(diff.days) == 5
-    >>> '5 days'
-    'day' + format_plural(diff.days) == 1
-    >>> '1 day'
-    """
-    return 's' if unit != 1 else ''
+class GitHubError(Exception):
+    pass
 
 
-def simple_request(func_name, query, variables, retries=5):
-    """
-    Returns a request, or raises an Exception if the response does not succeed.
-    Transient failures (GitHub's undocumented secondary rate limit, returned as
-    403, or 502/503/504 gateway timeouts under load) are retried with
-    exponential backoff before giving up, instead of crashing the run outright.
-    """
+def sha(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def graphql(name, query, variables, retries=5):
+    """POST a GraphQL query, retrying transient failures with exponential backoff."""
+    QUERY_COUNT[name] += 1
     for attempt in range(retries):
-        request = requests.post('https://api.github.com/graphql', json={'query': query, 'variables':variables}, headers=HEADERS)
-        if request.status_code == 200:
-            return request
-        if request.status_code in (403, 502, 503, 504) and attempt < retries - 1:
-            time.sleep(2 ** attempt * 2)
-            continue
-        raise Exception(func_name, ' has failed with a', request.status_code, request.text, QUERY_COUNT)  # noqa: TRY002
+        try:
+            r = SESSION.post(API, json={'query': query, 'variables': variables}, timeout=60)
+        except requests.RequestException as e:
+            if attempt == retries - 1:
+                raise GitHubError(f'{name}: {e}') from e
+        else:
+            if r.status_code == 200:
+                body = r.json()
+                if body.get('errors') and not body.get('data'):  # GraphQL errors arrive with HTTP 200
+                    raise GitHubError(f"{name}: {body['errors']}")
+                return body['data']
+            if r.status_code not in RETRY_STATUS or attempt == retries - 1:
+                raise GitHubError(f'{name}: HTTP {r.status_code} {r.text[:300]}')
+        time.sleep(2 ** attempt * 2)
 
 
-def graph_commits(start_date, end_date):
-    """
-    Uses GitHub's GraphQL v4 API to return my total commit count
-    """
-    query_count('graph_commits')
+# --------------------------------------------------------------------------- queries
+
+def user_info(login):
+    data = graphql('user_info', '''
+    query($login: String!) {
+        user(login: $login) { id createdAt followers { totalCount } }
+    }''', {'login': login})['user']
+    return data['id'], data['createdAt'], data['followers']['totalCount']
+
+
+def owned_repos_and_stars(login):
+    """Number of repos I own and total stars on them (paginated, so >100 repos is fine)."""
     query = '''
-    query($start_date: DateTime!, $end_date: DateTime!, $login: String!) {
+    query($login: String!, $cursor: String) {
         user(login: $login) {
-            contributionsCollection(from: $start_date, to: $end_date) {
-                contributionCalendar {
-                    totalContributions
-                }
-            }
-        }
-    }'''
-    variables = {'start_date': start_date,'end_date': end_date, 'login': USER_NAME}
-    request = simple_request(graph_commits.__name__, query, variables)
-    return int(request.json()['data']['user']['contributionsCollection']['contributionCalendar']['totalContributions'])
-
-
-def graph_repos_stars(count_type, owner_affiliation, cursor=None, add_loc=0, del_loc=0):
-    """
-    Uses GitHub's GraphQL v4 API to return my total repository, star, or lines of code count.
-    """
-    query_count('graph_repos_stars')
-    query = '''
-    query ($owner_affiliation: [RepositoryAffiliation], $login: String!, $cursor: String) {
-        user(login: $login) {
-            repositories(first: 100, after: $cursor, ownerAffiliations: $owner_affiliation) {
+            repositories(first: 100, after: $cursor, ownerAffiliations: [OWNER]) {
                 totalCount
-                edges {
-                    node {
-                        ... on Repository {
-                            nameWithOwner
-                            stargazers {
-                                totalCount
-                            }
-                        }
-                    }
-                }
-                pageInfo {
-                    endCursor
-                    hasNextPage
-                }
+                nodes { stargazerCount }
+                pageInfo { endCursor hasNextPage }
             }
         }
     }'''
-    variables = {'owner_affiliation': owner_affiliation, 'login': USER_NAME, 'cursor': cursor}
-    request = simple_request(graph_repos_stars.__name__, query, variables)
-    if request.status_code == 200:
-        if count_type == 'repos':
-            return request.json()['data']['user']['repositories']['totalCount']
-        elif count_type == 'stars':
-            return stars_counter(request.json()['data']['user']['repositories']['edges'])
+    stars, cursor = 0, None
+    while True:
+        repos = graphql('owned_repos', query, {'login': login, 'cursor': cursor})['user']['repositories']
+        stars += sum(n['stargazerCount'] for n in repos['nodes'])
+        if not repos['pageInfo']['hasNextPage']:
+            return repos['totalCount'], stars
+        cursor = repos['pageInfo']['endCursor']
 
 
-def recursive_loc(owner, repo_name, data, cache_comment, addition_total=0, deletion_total=0, my_commits=0, cursor=None, retries=0):
-    """
-    Uses GitHub's GraphQL v4 API and cursor pagination to fetch 100 commits from a repository at a time
-    """
-    query_count('recursive_loc')
+def all_repos(login):
+    """Every repo I own, collaborate on or can see via an org, with its default-branch commit count."""
     query = '''
-    query ($repo_name: String!, $owner: String!, $cursor: String) {
-        repository(name: $repo_name, owner: $owner) {
-            defaultBranchRef {
-                target {
-                    ... on Commit {
-                        history(first: 100, after: $cursor) {
-                            totalCount
-                            edges {
-                                node {
-                                    ... on Commit {
-                                        committedDate
-                                    }
-                                    author {
-                                        user {
-                                            id
-                                        }
-                                    }
-                                    deletions
-                                    additions
-                                }
-                            }
-                            pageInfo {
-                                endCursor
-                                hasNextPage
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }'''
-    variables = {'repo_name': repo_name, 'owner': owner, 'cursor': cursor}
-    request = requests.post('https://api.github.com/graphql', json={'query': query, 'variables':variables}, headers=HEADERS) # I cannot use simple_request(), because I want to save the file before raising Exception
-    if request.status_code == 200:
-        if request.json()['data']['repository']['defaultBranchRef'] != None: # Only count commits if repo isn't empty
-            return loc_counter_one_repo(owner, repo_name, data, cache_comment, request.json()['data']['repository']['defaultBranchRef']['target']['history'], addition_total, deletion_total, my_commits)
-        else: return 0
-    if request.status_code in (403, 502, 503, 504) and retries < 4: # transient / secondary rate limit -- back off and retry instead of crashing the whole run
-        time.sleep(2 ** retries * 2)
-        return recursive_loc(owner, repo_name, data, cache_comment, addition_total, deletion_total, my_commits, cursor, retries + 1)
-    force_close_file(data, cache_comment) # saves what is currently in the file before this program crashes
-    if request.status_code == 403:
-        raise Exception('Too many requests in a short amount of time!\nYou\'ve hit the non-documented anti-abuse limit!')  # noqa: TRY002
-    raise Exception('recursive_loc() has failed with a', request.status_code, request.text, QUERY_COUNT)  # noqa: TRY002
-
-
-def loc_counter_one_repo(owner, repo_name, data, cache_comment, history, addition_total, deletion_total, my_commits):
-    """
-    Recursively call recursive_loc (since GraphQL can only search 100 commits at a time) 
-    only adds the LOC value of commits authored by me
-    """
-    for node in history['edges']:
-        if node['node']['author']['user'] == OWNER_ID:
-            my_commits += 1
-            addition_total += node['node']['additions']
-            deletion_total += node['node']['deletions']
-
-    if history['edges'] == [] or not history['pageInfo']['hasNextPage']:
-        return addition_total, deletion_total, my_commits
-    else: return recursive_loc(owner, repo_name, data, cache_comment, addition_total, deletion_total, my_commits, history['pageInfo']['endCursor'])
-
-
-def loc_query(owner_affiliation, comment_size=0, force_cache=False, cursor=None, edges=None):
-    """
-    Uses GitHub's GraphQL v4 API to query all the repositories I have access to (with respect to owner_affiliation)
-    Queries 60 repos at a time, because larger queries give a 502 timeout error and smaller queries send too many
-    requests and also give a 502 error.
-    Returns the total number of lines of code in all repositories
-    """
-    if edges is None:
-        edges = []
-    query_count('loc_query')
-    query = '''
-    query ($owner_affiliation: [RepositoryAffiliation], $login: String!, $cursor: String) {
+    query($login: String!, $cursor: String, $aff: [RepositoryAffiliation]) {
         user(login: $login) {
-            repositories(first: 60, after: $cursor, ownerAffiliations: $owner_affiliation) {
-            edges {
-                node {
-                    ... on Repository {
-                        nameWithOwner
-                        defaultBranchRef {
-                            target {
-                                ... on Commit {
-                                    history {
-                                        totalCount
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+            repositories(first: 60, after: $cursor, ownerAffiliations: $aff) {
+                nodes {
+                    nameWithOwner
+                    defaultBranchRef { target { ... on Commit { history { totalCount } } } }
                 }
-                pageInfo {
-                    endCursor
-                    hasNextPage
-                }
+                pageInfo { endCursor hasNextPage }
             }
         }
+    }'''  # 60 per page: larger pages tend to 502 on this nested query
+    nodes, cursor = [], None
+    while True:
+        repos = graphql('all_repos', query, {'login': login, 'cursor': cursor, 'aff': ALL_AFFILIATIONS})['user']['repositories']
+        nodes += repos['nodes']
+        if not repos['pageInfo']['hasNextPage']:
+            return nodes
+        cursor = repos['pageInfo']['endCursor']
+
+
+def my_commit_stats(name_with_owner, owner_id):
+    """Walk a repo's default-branch history; return (my_commits, additions, deletions)."""
+    owner, name = name_with_owner.split('/')
+    query = '''
+    query($owner: String!, $name: String!, $cursor: String) {
+        repository(owner: $owner, name: $name) {
+            defaultBranchRef { target { ... on Commit {
+                history(first: 100, after: $cursor) {
+                    nodes { additions deletions author { user { id } } }
+                    pageInfo { endCursor hasNextPage }
+                }
+            } } }
+        }
     }'''
-    variables = {'owner_affiliation': owner_affiliation, 'login': USER_NAME, 'cursor': cursor}
-    request = simple_request(loc_query.__name__, query, variables)
-    if request.json()['data']['user']['repositories']['pageInfo']['hasNextPage']:   # If repository data has another page
-        edges += request.json()['data']['user']['repositories']['edges']            # Add on to the LoC count
-        return loc_query(owner_affiliation, comment_size, force_cache, request.json()['data']['user']['repositories']['pageInfo']['endCursor'], edges)
-    else:
-        return cache_builder(edges + request.json()['data']['user']['repositories']['edges'], comment_size, force_cache)
+    mine = added = deleted = 0
+    cursor = None
+    while True:
+        ref = graphql('commit_history', query, {'owner': owner, 'name': name, 'cursor': cursor})['repository']['defaultBranchRef']
+        if ref is None:  # empty repo
+            return 0, 0, 0
+        history = ref['target']['history']
+        for c in history['nodes']:
+            user = (c['author'] or {}).get('user')
+            if user and user['id'] == owner_id:
+                mine += 1
+                added += c['additions']
+                deleted += c['deletions']
+        if not history['pageInfo']['hasNextPage']:
+            return mine, added, deleted
+        cursor = history['pageInfo']['endCursor']
 
 
-def cache_builder(edges, comment_size, force_cache, loc_add=0, loc_del=0):
-    """
-    Checks each repository in edges to see if it has been updated since the last time it was cached
-    If it has, run recursive_loc on that repository to update the LOC count
-    """
-    cached = True # Assume all repositories are cached
-    filename = 'cache/'+hashlib.sha256(USER_NAME.encode('utf-8')).hexdigest()+'.txt' # Create a unique filename for each user
+# --------------------------------------------------------------------------- cache
+
+DEFAULT_CACHE_HEADER = [
+    'Lines-of-code cache for today.py. One line per repository:\n',
+    '\n',
+    'sha256(owner/name)  total_commits  my_commits  lines_added  lines_deleted\n',
+    '\n',
+    'A repo is re-crawled only when total_commits changes. Names are hashed so that\n',
+    'private repository names are not published. Safe to delete: it will rebuild.\n',
+    '\n',
+]
+
+
+def read_cache(path):
+    """Return (header_lines, {repo_hash: [total, mine, added, deleted]})."""
     try:
-        with open(filename, 'r') as f:
-            data = f.readlines()
-    except FileNotFoundError: # If the cache file doesn't exist, create it
-        data = []
-        if comment_size > 0:
-            for _ in range(comment_size): data.append('This line is a comment block. Write whatever you want here.\n')
-        with open(filename, 'w') as f:
-            f.writelines(data)
-
-    if len(data)-comment_size != len(edges) or force_cache: # If the number of repos has changed, or force_cache is True
-        cached = False
-        flush_cache(edges, filename, comment_size)
-        with open(filename, 'r') as f:
-            data = f.readlines()
-
-    cache_comment = data[:comment_size] # save the comment block
-    data = data[comment_size:] # remove those lines
-    for index in range(len(edges)):
-        repo_hash, commit_count, *__ = data[index].split()
-        if repo_hash == hashlib.sha256(edges[index]['node']['nameWithOwner'].encode('utf-8')).hexdigest():
-            try:
-                if int(commit_count) != edges[index]['node']['defaultBranchRef']['target']['history']['totalCount']:
-                    # if commit count has changed, update loc for that repo
-                    owner, repo_name = edges[index]['node']['nameWithOwner'].split('/')
-                    loc = recursive_loc(owner, repo_name, data, cache_comment)
-                    data[index] = repo_hash + ' ' + str(edges[index]['node']['defaultBranchRef']['target']['history']['totalCount']) + ' ' + str(loc[2]) + ' ' + str(loc[0]) + ' ' + str(loc[1]) + '\n'
-            except TypeError: # If the repo is empty
-                data[index] = repo_hash + ' 0 0 0 0\n'
-    with open(filename, 'w') as f:
-        f.writelines(cache_comment)
-        f.writelines(data)
-    for line in data:
-        loc = line.split()
-        loc_add += int(loc[3])
-        loc_del += int(loc[4])
-    return [loc_add, loc_del, loc_add - loc_del, cached]
-
-
-def flush_cache(edges, filename, comment_size):
-    """
-    Wipes the cache file
-    This is called when the number of repositories changes or when the file is first created
-    """
-    with open(filename, 'r') as f:
-        data = []
-        if comment_size > 0:
-            data = f.readlines()[:comment_size] # only save the comment
-    with open(filename, 'w') as f:
-        f.writelines(data)
-        f.writelines(hashlib.sha256(node['node']['nameWithOwner'].encode('utf-8')).hexdigest() + ' 0 0 0 0\n' for node in edges)
-
-
-def add_archive():
-    """
-    Several repositories I have contributed to have since been deleted.
-    This function adds them using their last known data, stored in
-    cache/repository_archive.txt as one line per repo:
-    'repo_hash total_commits my_commits loc_added loc_deleted'
-    Any line that doesn't match that shape (the header/comment lines) is skipped,
-    so this is safe to call even when no repositories have been archived yet.
-    """
-    filename = 'cache/repository_archive.txt'
-    if not os.path.exists(filename):
-        return [0, 0, 0, 0, 0]
-    with open(filename, 'r') as f:
-        data = f.readlines()
-    added_loc, deleted_loc, added_commits, contributed_repos = 0, 0, 0, 0
-    for line in data:
+        with open(path, encoding='utf-8') as f:
+            lines = f.readlines()
+    except FileNotFoundError:
+        return DEFAULT_CACHE_HEADER, {}
+    rows = {}
+    for line in lines[COMMENT_LINES:]:
         parts = line.split()
-        if len(parts) != 5 or not parts[2].isdigit(): # skip header/comment/diagram lines
-            continue
-        _repo_hash, _total_commits, my_commits, loc_added, loc_deleted = parts
-        contributed_repos += 1
-        added_commits += int(my_commits)
-        added_loc += int(loc_added)
-        deleted_loc += int(loc_deleted)
-    return [added_loc, deleted_loc, added_loc - deleted_loc, added_commits, contributed_repos]
-
-def force_close_file(data, cache_comment):
-    """
-    Forces the file to close, preserving whatever data was written to it
-    This is needed because if this function is called, the program would've crashed before the file is properly saved and closed
-    """
-    filename = 'cache/'+hashlib.sha256(USER_NAME.encode('utf-8')).hexdigest()+'.txt'
-    with open(filename, 'w') as f:
-        f.writelines(cache_comment)
-        f.writelines(data)
-    print('There was an error while writing to the cache file. The file,', filename, 'has had the partial data saved and closed.')
+        if len(parts) == 5 and all(p.isdigit() for p in parts[1:]):
+            rows[parts[0]] = [int(p) for p in parts[1:]]
+    return lines[:COMMENT_LINES], rows
 
 
-def stars_counter(data):
-    """
-    Count total stars in repositories owned by me
-    """
-    total_stars = 0
-    for node in data: total_stars += node['node']['stargazers']['totalCount']
-    return total_stars
+def write_cache(path, header, rows):
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.writelines(header)
+        f.writelines(f'{k} {" ".join(map(str, v))}\n' for k, v in rows.items())
 
 
-def svg_overwrite(filename, age_data, commit_data, star_data, repo_data, contrib_data, follower_data, loc_data):
+def update_loc_cache(repos, owner_id):
     """
-    Parse SVG files and update elements with my age, commits, stars, repositories, and lines written
+    Refresh cached per-repo stats, only crawling repos whose commit count changed.
+    The cache is written in a `finally`, so progress survives a crash or rate limit
+    and the next run resumes where this one stopped.
     """
-    tree = etree.parse(filename)
-    root = tree.getroot()
-    justify_format(root, 'commit_data', commit_data, 22)
-    justify_format(root, 'star_data', star_data, 14)
-    justify_format(root, 'repo_data', repo_data, 6)
-    justify_format(root, 'contrib_data', contrib_data)
-    justify_format(root, 'follower_data', follower_data, 10)
-    justify_format(root, 'loc_data', loc_data[2], 9)
-    justify_format(root, 'loc_add', loc_data[0])
-    justify_format(root, 'loc_del', loc_data[1], 7)
-    tree.write(filename, encoding='utf-8', xml_declaration=True)
+    path = os.path.join(CACHE_DIR, sha(USER_NAME) + '.txt')
+    header, old = read_cache(path)
+    fresh, crawled = {}, 0
+    try:
+        for repo in repos:
+            key = sha(repo['nameWithOwner'])
+            ref = repo['defaultBranchRef']
+            total = ref['target']['history']['totalCount'] if ref else 0
+            if key in old and old[key][0] == total:
+                fresh[key] = old[key]
+            elif total == 0:
+                fresh[key] = [0, 0, 0, 0]
+            else:
+                fresh[key] = [total, *my_commit_stats(repo['nameWithOwner'], owner_id)]
+                crawled += 1
+    finally:
+        # keep repo order; fall back to old rows for anything not reached before a crash
+        merged = {}
+        for repo in repos:
+            key = sha(repo['nameWithOwner'])
+            if key in fresh or key in old:
+                merged[key] = fresh.get(key, old.get(key))
+        write_cache(path, header, merged)
+    return merged, crawled
 
 
-def justify_format(root, element_id, new_text, length=0):
+def read_archive():
     """
-    Updates and formats the text of the element, and modifes the amount of dots in the previous element to justify the new text on the svg
+    Deleted repos I contributed to, kept at their last known values.
+    Lines in the archive that don't have 5 numeric-ish fields (comments) are skipped.
+    Returns (repo_count, my_commits, added, deleted).
     """
-    if isinstance(new_text, int):
-        new_text = f"{f'{new_text:,}'}"
-    new_text = str(new_text)
-    find_and_replace(root, element_id, new_text)
-    just_len = max(0, length - len(new_text))
-    if just_len <= 2:
-        dot_map = {0: '', 1: ' ', 2: '. '}
-        dot_string = dot_map[just_len]
-    else:
-        dot_string = ' ' + ('.' * just_len) + ' '
-    find_and_replace(root, f"{element_id}_dots", dot_string)
+    if not os.path.exists(ARCHIVE_FILE):
+        return 0, 0, 0, 0
+    count = commits = added = deleted = 0
+    with open(ARCHIVE_FILE, encoding='utf-8') as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) == 5 and all(p.isdigit() for p in parts[1:]):
+                count += 1
+                commits += int(parts[2])
+                added += int(parts[3])
+                deleted += int(parts[4])
+    return count, commits, added, deleted
 
 
-def find_and_replace(root, element_id, new_text):
-    """
-    Finds the element in the SVG file and replaces its text with a new value
-    """
-    element = root.find(f".//*[@id='{element_id}']")
-    if element is not None:
-        element.text = new_text
+# --------------------------------------------------------------------------- main
+
+def years_since(iso_timestamp):
+    created = dt.datetime.fromisoformat(iso_timestamp)  # 3.11+ understands the trailing 'Z'
+    return (dt.datetime.now(dt.UTC) - created).days / 365.25
 
 
-def commit_counter(comment_size):
-    """
-    Counts up my total commits, using the cache file created by cache_builder.
-    """
-    total_commits = 0
-    filename = 'cache/'+hashlib.sha256(USER_NAME.encode('utf-8')).hexdigest()+'.txt' # Use the same filename as cache_builder
-    with open(filename, 'r') as f:
-        data = f.readlines()
-    data[:comment_size] # save the comment block
-    data = data[comment_size:] # remove those lines
-    for line in data:
-        total_commits += int(line.split()[2])
-    return total_commits
+@dataclass
+class Timer:
+    label: str
+
+    def __enter__(self):
+        self.start = time.perf_counter()
+
+    def __exit__(self, *_):
+        print(f'   {self.label:<22}{time.perf_counter() - self.start:>9.3f} s')
 
 
-def user_getter(username):
-    """
-    Returns the account ID and creation time of the user
-    """
-    query_count('user_getter')
-    query = '''
-    query($login: String!){
-        user(login: $login) {
-            id
-            createdAt
-        }
-    }'''
-    variables = {'login': username}
-    request = simple_request(user_getter.__name__, query, variables)
-    return {'id': request.json()['data']['user']['id']}, request.json()['data']['user']['createdAt']
+def main():
+    token = os.environ.get('ACCESS_TOKEN')
+    if not token:
+        sys.exit('ACCESS_TOKEN is not set. For a local preview without a token, run: python datasheet.py')
+    SESSION.headers['Authorization'] = f'bearer {token}'
 
-def follower_getter(username):
-    """
-    Returns the number of followers of the user
-    """
-    query_count('follower_getter')
-    query = '''
-    query($login: String!){
-        user(login: $login) {
-            followers {
-                totalCount
-            }
-        }
-    }'''
-    request = simple_request(follower_getter.__name__, query, {'login': username})
-    return int(request.json()['data']['user']['followers']['totalCount'])
+    print(f'Building datasheet for {USER_NAME}')
+    with Timer('account'):
+        owner_id, created_at, followers = user_info(USER_NAME)
+    with Timer('owned repos + stars'):
+        owned, stars = owned_repos_and_stars(USER_NAME)
+    with Timer('repo list'):
+        repos = all_repos(USER_NAME)
+    with Timer('lines of code'):
+        rows, crawled = update_loc_cache(repos, owner_id)
+    arch_repos, arch_commits, arch_add, arch_del = read_archive()
 
+    stats = datasheet.Stats(
+        repos=owned,
+        contributed=len(repos) + arch_repos,
+        commits=sum(r[1] for r in rows.values()) + arch_commits,
+        stars=stars,
+        followers=followers,
+        loc_add=sum(r[2] for r in rows.values()) + arch_add,
+        loc_del=sum(r[3] for r in rows.values()) + arch_del,
+        years=years_since(created_at),
+        updated=dt.date.today(),
+    )
+    datasheet.write_all(stats)
 
-def query_count(funct_id):
-    """
-    Counts how many times the GitHub GraphQL API is called
-    """
-    global QUERY_COUNT  # noqa: PLW0602
-    QUERY_COUNT[funct_id] += 1
-
-
-def perf_counter(funct, *args):
-    """
-    Calculates the time it takes for a function to run
-    Returns the function result and the time differential
-    """
-    start = time.perf_counter()
-    funct_return = funct(*args)
-    return funct_return, time.perf_counter() - start
-
-
-def formatter(query_type, difference, funct_return=False, whitespace=0):
-    """
-    Prints a formatted time differential
-    Returns formatted result if whitespace is specified, otherwise returns raw result
-    """
-    print('{:<23}'.format('   ' + query_type + ':'), end='')
-    print('{:>12}'.format(f'{difference:.4f}' + ' s ')) if difference > 1 else print('{:>12}'.format('%.4f' % (difference * 1000) + ' ms'))
-    if whitespace:
-        return f"{f'{funct_return:,}': <{whitespace}}"
-    return funct_return
+    print(f'   {crawled} of {len(repos)} repos re-crawled; the rest came from cache')
+    print(f'   {sum(QUERY_COUNT.values())} GraphQL calls: {dict(QUERY_COUNT)}')
+    print(f'   {stats}')
 
 
 if __name__ == '__main__':
-    print('Calculation times:')
-    # define global variable for owner ID and calculate user's creation date
-    # e.g {'id': 'MDQ6VXNlcjU3MzMxMTM0'} and 2019-11-03T21:15:07Z for username 'SturgCoding'
-    user_data, user_time = perf_counter(user_getter, USER_NAME)
-    OWNER_ID, acc_date = user_data
-    formatter('account data', user_time)
-    age_data, age_time = perf_counter(daily_readme, datetime.datetime(2000, 1, 1))  # noqa: DTZ001
-    formatter('age calculation', age_time)
-    total_loc, loc_time = perf_counter(loc_query, ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER'], 7)
-    formatter('LOC (cached)', loc_time) if total_loc[-1] else formatter('LOC (no cache)', loc_time)
-    commit_data, commit_time = perf_counter(commit_counter, 7)
-    star_data, star_time = perf_counter(graph_repos_stars, 'stars', ['OWNER'])
-    repo_data, repo_time = perf_counter(graph_repos_stars, 'repos', ['OWNER'])
-    contrib_data, contrib_time = perf_counter(graph_repos_stars, 'repos', ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER'])
-    follower_data, follower_time = perf_counter(follower_getter, USER_NAME)
-
-    archive_data = add_archive() # fold in LOC/commits from repos I've contributed to that have since been deleted
-    total_loc[0] += archive_data[0]
-    total_loc[1] += archive_data[1]
-    total_loc[2] += archive_data[2]
-    commit_data += archive_data[3]
-    contrib_data += archive_data[4]
-
-    for index in range(len(total_loc)-1): total_loc[index] = f'{total_loc[index]:,}' # format added, deleted, and total LOC
-
-    svg_overwrite('dark_mode.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1])
-    svg_overwrite('light_mode.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1])
-
-    # move cursor to override 'Calculation times:' with 'Total function time:' and the total function time, then move cursor back
-    print('\033[F\033[F\033[F\033[F\033[F\033[F\033[F\033[F',
-        '{:<21}'.format('Total function time:'), '{:>11}'.format('%.4f' % (user_time + age_time + loc_time + commit_time + star_time + repo_time + contrib_time)),
-        ' s \033[E\033[E\033[E\033[E\033[E\033[E\033[E\033[E', sep='')
-
-    print('Total GitHub GraphQL API calls:', f'{sum(QUERY_COUNT.values()):>3}')
-    for funct_name, count in QUERY_COUNT.items(): print('{:<28}'.format('   ' + funct_name + ':'), f'{count:>6}')
+    main()
