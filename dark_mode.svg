@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="985" height="572" viewBox="0 0 985 572" role="img" aria-labelledby="title desc">
 <title id="title">STURG-EE26 — Electronic Engineer</title>
-<desc id="desc">circuit design, PCB layout and embedded firmware. 6 repositories, 96 commits, 37,394 net lines of code on GitHub.</desc>
+<desc id="desc">circuit design, PCB layout and embedded firmware. 6 repositories, 124 commits, 49,178 net lines of code on GitHub.</desc>
 <style>
     .fg{fill:#e8e8e8} .muted{fill:#9b9b9b} .chip-text{fill:#cfcfcf}
     .add{fill:#3fb950} .del{fill:#f85149}
@@ -102,12 +102,12 @@
 <line x1="430" y1="342" x2="961" y2="342" class="rule-f"/>
 <text x="430" y="355" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Repositories contributed to</text>
 <text x="660" y="355" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">con</tspan></text>
-<text x="843" y="355" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">61</text>
+<text x="843" y="355" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">63</text>
 <text x="855" y="355" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
 <line x1="430" y1="363" x2="961" y2="363" class="rule-f"/>
 <text x="430" y="376" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Commits authored</text>
 <text x="660" y="376" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">com</tspan></text>
-<text x="843" y="376" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">96</text>
+<text x="843" y="376" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">124</text>
 <text x="855" y="376" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
 <line x1="430" y1="384" x2="961" y2="384" class="rule-f"/>
 <text x="430" y="397" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Stars received</text>
@@ -117,17 +117,17 @@
 <line x1="430" y1="405" x2="961" y2="405" class="rule-f"/>
 <text x="430" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Followers</text>
 <text x="660" y="418" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">fol</tspan></text>
-<text x="843" y="418" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">1</text>
+<text x="843" y="418" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">2</text>
 <text x="855" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
 <line x1="430" y1="426" x2="961" y2="426" class="rule-f"/>
 <text x="430" y="439" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Lines of code, net</text>
 <text x="660" y="439" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">LOC<tspan dy="3" font-size="9">net</tspan></text>
-<text x="843" y="439" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">37,394</text>
+<text x="843" y="439" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">49,178</text>
 <text x="855" y="439" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">lines</text>
 <line x1="430" y1="447" x2="961" y2="447" class="rule-f"/>
 <text x="430" y="460" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Lines added / removed</text>
 <text x="660" y="460" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">LOC<tspan dy="3" font-size="9">±</tspan></text>
-<text x="843" y="460" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" text-anchor="end"><tspan class="add">+73,155</tspan><tspan class="muted"> / </tspan><tspan class="del">−35,761</tspan></text>
+<text x="843" y="460" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" text-anchor="end"><tspan class="add">+90,262</tspan><tspan class="muted"> / </tspan><tspan class="del">−41,084</tspan></text>
 <text x="855" y="460" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">lines</text>
 <line x1="430" y1="468" x2="961" y2="468" class="rule-f"/>
 <text x="430" y="481" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Time in service</text>
