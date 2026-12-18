@@ -1,10 +1,10 @@
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
-This line is a comment block. Write whatever you want here.
+Lines-of-code cache for today.py. One line per repository:
+
+sha256(owner/name)  total_commits  my_commits  lines_added  lines_deleted
+
+A repo is re-crawled only when total_commits changes. Names are hashed so that
+private repository names are not published. Safe to delete: it will rebuild.
+
 a25cbbd0e8b88667d1fffb80b3133729c884e95b36b300b77e578eab78313b0b 14 0 0 0
 c890338ebc78c59d6ae36f94b0978fa6e3eaa4b61958bbf81cd954a901673458 3 0 0 0
 8d4c05063c4f94ef26ff90d82b26278e99c0030f8e58cf313d3c52f760d3dd1c 13 0 0 0

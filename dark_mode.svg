@@ -1,71 +1,142 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" font-family="ConsolasFallback,Consolas,monospace" width="985px" height="530px" font-size="16px">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="985" height="572" viewBox="0 0 985 572" role="img" aria-labelledby="title desc">
+<title id="title">STURG-EE26 — Electronic Engineer</title>
+<desc id="desc">circuit design, PCB layout and embedded firmware. 6 repositories, 96 commits, 37,394 net lines of code on GitHub.</desc>
 <style>
-@font-face {
-src: local('Consolas'), local('Consolas Bold');
-font-family: 'ConsolasFallback';
-font-display: swap;
--webkit-size-adjust: 109%;
-size-adjust: 109%;
-}
-.key {fill: #ffa657;}
-.value {fill: #a5d6ff;}
-.addColor {fill: #3fb950;}
-.delColor {fill: #f85149;}
-.cc {fill: #616e7f;}
-text, tspan {white-space: pre;}
+    .fg{fill:#e8e8e8} .muted{fill:#9b9b9b} .chip-text{fill:#cfcfcf}
+    .add{fill:#3fb950} .del{fill:#f85149}
+    .chip{fill:#1b1b1d;stroke:#5a5a5e;stroke-width:1.5}
+    .notch{fill:#0b0b0c;stroke:#5a5a5e;stroke-width:1.5}
+    .dot{fill:#cfcfcf} .pin{fill:#a9a9ad}
+    .rule-s{stroke:#e8e8e8;stroke-width:1} .rule-f{stroke:#343436;stroke-width:1}
+    text{white-space:pre}
 </style>
-
-<rect width="985px" height="530px" fill="#161b22" rx="15"/>
-<text x="15" y="30" fill="#c9d1d9" class="ascii">
-    <tspan x="15" y="30">=======================================</tspan>
-    <tspan x="15" y="50">   Sam Sturgess - Electronic Engineer  </tspan>
-    <tspan x="15" y="70">=======================================</tspan>
-    <tspan x="15" y="90">  </tspan>
-    <tspan x="15" y="110"> </tspan>
-    <tspan x="15" y="130">                !ttlIIlll</tspan>
-    <tspan x="15" y="150">             iTlI;::.,:;ll!!l!i </tspan>
-    <tspan x="15" y="170">           ittli;:,.,::,.  ,lIll</tspan>
-    <tspan x="15" y="190">           ttI;::,,I!tTTtl:.;;!!</tspan>
-    <tspan x="15" y="210">          !ti;::..:!tfffftI,::l!;</tspan>
-    <tspan x="15" y="230">          l!i:,,,::.;!TTT!,.,,i!l</tspan>
-    <tspan x="15" y="250">          t!l;:i;:,;Itfi,...,,;I,</tspan>
-    <tspan x="15" y="270">          l!!Itl!!t!!ffl:,::,,;l </tspan>
-    <tspan x="15" y="290">           !lIt!!ttliIt!!lIi:i!I</tspan>
-    <tspan x="15" y="310">           l!!Tttl;::,i!!l!ii!I</tspan>
-    <tspan x="15" y="330">          I!!tt!!IlIIIi;!!t!</tspan>
-    <tspan x="15" y="350">           Ilt!!!lll!t!l!t!I</tspan>
-    <tspan x="15" y="370">            TTl;i;;;;IIl!I</tspan>
-    <tspan x="15" y="390">           FFt!lli;,::i!T</tspan>
-    <tspan x="15" y="410">  Ti!tli!TTTTtt!!lllll!TT</tspan>
-    <tspan x="15" y="430">FFi:::::,itTTTTt!!!!!Tfff:i</tspan>
-    <tspan x="15" y="450">jf::,,,,,.lTTTTTTTTTfjjFFF!:,,frrrj</tspan>
-    <tspan x="15" y="470">j!:,,,,,..,iTTfTfFFFjjjjFT,.,..tjjjrxx</tspan>
-    <tspan x="15" y="490">F;,,,,,,,...,tjjjrjjjjjjF:......fFjjrrxj</tspan>
-    <tspan x="15" y="510">!,,,,,,,........ITFFFF!,.........TFFjrrx</tspan>
-</text>
-<text x="390" y="30" fill="#c9d1d9">
-    <tspan x="390" y="30"> sam@sturgess</tspan> -——————————————————-—--————————————————————-—-
-    <tspan x="390" y="50" class="cc">. </tspan><tspan class="key">OS</tspan>:<tspan class="cc"> ............. </tspan><tspan class="value">Windows 11, iOS 26, Linux (Trixie - 13)</tspan>
-    <tspan x="390" y="70" class="cc">. </tspan><tspan class="key">Uptime</tspan>:<tspan class="cc" id="age_data_dots"> ........................................ </tspan><tspan class="value" id="age_data">—</tspan>
-    <tspan x="390" y="90" class="cc">. </tspan><tspan class="key">Host</tspan>:<tspan class="cc"> .................. </tspan><tspan class="value">Student - Southampton University</tspan>
-    <tspan x="390" y="110" class="cc">. </tspan><tspan class="key">Kernel</tspan>:<tspan class="cc"> ......... </tspan><tspan class="value">Electronic Enginnering Student (Year 1)</tspan>
-    <tspan x="390" y="130" class="cc">. </tspan><tspan class="key">IDE</tspan>:<tspan class="cc"> ..................... </tspan><tspan class="value">PyCharm, WebStorm, CLion, etc.</tspan>
-    <tspan x="390" y="150" class="cc">. </tspan>
-    <tspan x="390" y="170" class="cc">. </tspan><tspan class="key">Languages</tspan>.<tspan class="key">Programming</tspan>:<tspan class="cc"> .................... </tspan><tspan class="value">Python, C/C++</tspan>
-    <tspan x="390" y="190" class="cc">. </tspan><tspan class="key">Languages</tspan>.<tspan class="key">Computer</tspan>:<tspan class="cc"> ..................... </tspan><tspan class="value">HTML, CSS, JSON </tspan>
-    <tspan x="390" y="210" class="cc">. </tspan><tspan class="key">Languages</tspan>.<tspan class="key">Real</tspan>:<tspan class="cc"> ................................. </tspan><tspan class="value">English</tspan>
-    <tspan x="390" y="230" class="cc">. </tspan><tspan class="key">Interests</tspan>.<tspan class="key">Education</tspan>:<tspan class="cc"> ........ </tspan><tspan class="value">Hardware, Security; Privacy</tspan>
-    <tspan x="390" y="250" class="cc">. </tspan><tspan class="key">Hobbies</tspan>.<tspan class="key">Social</tspan>:<tspan class="cc"> ....................... </tspan><tspan class="value">Formula 1, Gaming</tspan>
-    <tspan x="390" y="270" class="cc">. </tspan><tspan class="key">Hobbies</tspan>.<tspan class="key">Hardware</tspan>:<tspan class="cc"> ........... </tspan><tspan class="value">SUFST, Electronic Tinkering</tspan>
-    <tspan x="390" y="310">- Contact</tspan> -——————————————————--————————————————--————————-—-
-    <tspan x="390" y="330" class="cc">. </tspan><tspan class="key">Email</tspan>.<tspan class="key">Personal</tspan>:<tspan class="cc"> ..................... </tspan><tspan class="value">[removed]</tspan>
-    <tspan x="390" y="350" class="cc">. </tspan><tspan class="key">Email</tspan>.<tspan class="key">Professional</tspan>:<tspan class="cc"> .................... </tspan><tspan class="value">contact@sturg.uk</tspan>
-    <tspan x="390" y="390" class="cc">. </tspan><tspan class="key">LinkedIn</tspan>:<tspan class="cc"> ......................... </tspan><tspan class="value">sam-sturgess-engineer</tspan>
-    <tspan x="390" y="410" class="cc">. </tspan><tspan class="key">Website</tspan>:<tspan class="cc"> ................................... </tspan><tspan class="value">www.sturg.uk</tspan>
-    <tspan x="390" y="450">- GitHub Stats</tspan> -——————————————————-———————--—————————————-—-
-    <tspan x="390" y="470" class="cc">. </tspan><tspan class="key">Repos</tspan>:<tspan class="cc" id="repo_data_dots"> ..... </tspan><tspan class="value" id="repo_data">6</tspan> {<tspan class="key">Contributed</tspan>: <tspan class="value" id="contrib_data">61</tspan>} | <tspan class="key">Stars</tspan>:<tspan class="cc" id="star_data_dots"> ............. </tspan><tspan class="value" id="star_data">1</tspan>
-    <tspan x="390" y="490" class="cc">. </tspan><tspan class="key">Commmits</tspan>:<tspan class="cc" id="commit_data_dots"> .................... </tspan><tspan class="value" id="commit_data">96</tspan> | <tspan class="key">Followers</tspan>:<tspan class="cc" id="follower_data_dots"> ......... </tspan><tspan class="value" id="follower_data">1</tspan>
-    <tspan x="390" y="510" class="cc">. </tspan><tspan class="key">Lines of Code on GitHub</tspan>:<tspan class="cc" id="loc_data_dots"> ... </tspan><tspan class="value" id="loc_data">37,394</tspan> ( <tspan class="addColor" id="loc_add">73,155</tspan><tspan class="addColor">++</tspan>, <tspan id="loc_del_dots"> </tspan><tspan class="delColor" id="loc_del">35,761</tspan><tspan class="delColor">--</tspan> )
-</text>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1d1d1f"/></pattern></defs>
+<rect width="985" height="572" rx="12" fill="#0b0b0c"/>
+<rect x="24" y="92" width="376" height="422" fill="url(#grid)"/>
+<text x="24" y="46" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="300" text-anchor="start" class="fg" letter-spacing="7">STURG-EE26</text>
+<text x="24" y="68" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="muted">Electronic Engineer — circuit design, PCB layout and embedded firmware</text>
+<text x="961" y="40" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end" class="fg" letter-spacing="4">DATASHEET</text>
+<text x="961" y="60" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end" class="muted">REV 2026.12.18</text>
+<line x1="24" y1="82" x2="961" y2="82" class="rule-s"/>
+<line x1="24" y1="85" x2="961" y2="85" class="rule-f"/>
+<text x="430" y="114" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="start" class="fg" letter-spacing="2.5">FEATURES</text><line x1="430" y1="122" x2="961" y2="122" class="rule-s"/>
+<rect x="431" y="134" width="5" height="5" class="fg"/>
+<text x="446" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Hierarchical schematics in KiCad and Altium</text>
+<rect x="431" y="155" width="5" height="5" class="fg"/>
+<text x="446" y="163" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">PCB layout, design reuse and sheet-by-sheet review</text>
+<rect x="431" y="176" width="5" height="5" class="fg"/>
+<text x="446" y="184" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Formula Student electronics with SUFST</text>
+<rect x="431" y="197" width="5" height="5" class="fg"/>
+<text x="446" y="205" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Python and C/C++ for tooling and firmware</text>
+<rect x="431" y="218" width="5" height="5" class="fg"/>
+<text x="446" y="226" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Version-controlled hardware</text>
+<rect x="431" y="239" width="5" height="5" class="fg"/>
+<text x="446" y="247" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Privacy-first: open-source tools, open reasoning</text>
+<text x="24" y="114" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="start" class="fg" letter-spacing="2.5">PINOUT</text>
+<text x="98" y="114" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start" class="muted" letter-spacing="1.5">DIP-16 · TOP VIEW</text>
+<rect x="145" y="140" width="120" height="320" rx="4" class="chip"/>
+<path d="M194,140 a11,11 0 0,0 22,0" class="notch"/>
+<circle cx="161" cy="156" r="3.5" class="dot"/>
+<text transform="translate(210,300.0) rotate(-90)" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="300" letter-spacing="5" text-anchor="middle" class="chip-text">STURG-EE26</text>
+<rect x="125" y="169" width="20" height="10" class="pin"/>
+<text x="153" y="178" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">1</text>
+<text x="117" y="178" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">VCC</text>
+<rect x="265" y="169" width="20" height="10" class="pin"/>
+<text x="257" y="178" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">16</text>
+<text x="293" y="178" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">GND</text>
+<rect x="125" y="205" width="20" height="10" class="pin"/>
+<text x="153" y="214" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">2</text>
+<text x="117" y="214" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">KICAD</text>
+<rect x="265" y="205" width="20" height="10" class="pin"/>
+<text x="257" y="214" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">15</text>
+<text x="293" y="214" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">PCB</text>
+<rect x="125" y="241" width="20" height="10" class="pin"/>
+<text x="153" y="250" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">3</text>
+<text x="117" y="250" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">ALTIUM</text>
+<rect x="265" y="241" width="20" height="10" class="pin"/>
+<text x="257" y="250" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">14</text>
+<text x="293" y="250" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">FIRMWARE</text>
+<rect x="125" y="277" width="20" height="10" class="pin"/>
+<text x="153" y="286" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">4</text>
+<text x="117" y="286" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">SCHEMATIC</text>
+<rect x="265" y="277" width="20" height="10" class="pin"/>
+<text x="257" y="286" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">13</text>
+<text x="293" y="286" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">SENSORS</text>
+<rect x="125" y="313" width="20" height="10" class="pin"/>
+<text x="153" y="322" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">5</text>
+<text x="117" y="322" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">PYTHON</text>
+<rect x="265" y="313" width="20" height="10" class="pin"/>
+<text x="257" y="322" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">12</text>
+<text x="293" y="322" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">SUFST</text>
+<rect x="125" y="349" width="20" height="10" class="pin"/>
+<text x="153" y="358" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">6</text>
+<text x="117" y="358" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">C/C++</text>
+<rect x="265" y="349" width="20" height="10" class="pin"/>
+<text x="257" y="358" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">11</text>
+<text x="293" y="358" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">F1</text>
+<rect x="125" y="385" width="20" height="10" class="pin"/>
+<text x="153" y="394" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">7</text>
+<text x="117" y="394" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">GIT</text>
+<rect x="265" y="385" width="20" height="10" class="pin"/>
+<text x="257" y="394" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">10</text>
+<text x="293" y="394" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">PRIVACY</text>
+<rect x="125" y="421" width="20" height="10" class="pin"/>
+<text x="153" y="430" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="start" class="chip-text">8</text>
+<text x="117" y="430" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="end" class="fg">LINUX</text>
+<rect x="265" y="421" width="20" height="10" class="pin"/>
+<text x="257" y="430" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="400" text-anchor="end" class="chip-text">9</text>
+<text x="293" y="430" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="400" text-anchor="start" class="fg">OSS</text>
+<text x="205" y="494" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" class="muted" font-style="italic">Fig. 1 — Pin configuration</text>
+<text x="430" y="274" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="start" class="fg" letter-spacing="2.5">ELECTRICAL CHARACTERISTICS</text><line x1="430" y1="282" x2="961" y2="282" class="rule-s"/>
+<text x="961" y="274" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end" class="muted" letter-spacing="1.5">GITHUB · AUTO-UPDATED DAILY</text>
+<text x="430" y="304" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" class="muted" letter-spacing="1.5">PARAMETER</text>
+<text x="660" y="304" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" class="muted" letter-spacing="1.5">SYMBOL</text>
+<text x="843" y="304" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="end" class="muted" letter-spacing="1.5">VALUE</text>
+<text x="855" y="304" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" class="muted" letter-spacing="1.5">UNIT</text>
+<line x1="430" y1="312" x2="961" y2="312" class="rule-s"/>
+<text x="430" y="334" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Repositories owned</text>
+<text x="660" y="334" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">own</tspan></text>
+<text x="843" y="334" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">6</text>
+<text x="855" y="334" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
+<line x1="430" y1="342" x2="961" y2="342" class="rule-f"/>
+<text x="430" y="355" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Repositories contributed to</text>
+<text x="660" y="355" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">con</tspan></text>
+<text x="843" y="355" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">61</text>
+<text x="855" y="355" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
+<line x1="430" y1="363" x2="961" y2="363" class="rule-f"/>
+<text x="430" y="376" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Commits authored</text>
+<text x="660" y="376" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">com</tspan></text>
+<text x="843" y="376" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">96</text>
+<text x="855" y="376" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
+<line x1="430" y1="384" x2="961" y2="384" class="rule-f"/>
+<text x="430" y="397" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Stars received</text>
+<text x="660" y="397" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">star</tspan></text>
+<text x="843" y="397" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">1</text>
+<text x="855" y="397" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
+<line x1="430" y1="405" x2="961" y2="405" class="rule-f"/>
+<text x="430" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Followers</text>
+<text x="660" y="418" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">N<tspan dy="3" font-size="9">fol</tspan></text>
+<text x="843" y="418" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">1</text>
+<text x="855" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">—</text>
+<line x1="430" y1="426" x2="961" y2="426" class="rule-f"/>
+<text x="430" y="439" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Lines of code, net</text>
+<text x="660" y="439" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">LOC<tspan dy="3" font-size="9">net</tspan></text>
+<text x="843" y="439" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">37,394</text>
+<text x="855" y="439" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">lines</text>
+<line x1="430" y1="447" x2="961" y2="447" class="rule-f"/>
+<text x="430" y="460" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Lines added / removed</text>
+<text x="660" y="460" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">LOC<tspan dy="3" font-size="9">±</tspan></text>
+<text x="843" y="460" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" text-anchor="end"><tspan class="add">+73,155</tspan><tspan class="muted"> / </tspan><tspan class="del">−35,761</tspan></text>
+<text x="855" y="460" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">lines</text>
+<line x1="430" y1="468" x2="961" y2="468" class="rule-f"/>
+<text x="430" y="481" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="fg">Time in service</text>
+<text x="660" y="481" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="12" class="fg" font-style="italic">t<tspan dy="3" font-size="9">svc</tspan></text>
+<text x="843" y="481" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" text-anchor="end" class="fg">1.7</text>
+<text x="855" y="481" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" class="muted">years</text>
+<line x1="430" y1="489" x2="961" y2="489" class="rule-s"/>
+<text x="430" y="509" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="start" class="muted" font-style="italic">Typical values at TA = 25 °C. Source: GitHub GraphQL API, owned + contributed repositories.</text>
+<line x1="24" y1="532" x2="961" y2="532" class="rule-f"/>
+<text x="24" y="555" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="start" class="fg">sturg.uk   ·   github.com/SturgCoding</text>
+<text x="961" y="555" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="end" class="muted" font-style="italic">Not rated for use in life-support systems.</text>
 </svg>
