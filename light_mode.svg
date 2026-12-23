@@ -17,7 +17,7 @@
 <text x="24" y="46" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="300" text-anchor="start" class="fg" letter-spacing="7">STURG-EE26</text>
 <text x="24" y="68" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" class="muted">Electronic Engineer — circuit design, PCB layout and embedded firmware</text>
 <text x="961" y="40" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="end" class="fg" letter-spacing="4">DATASHEET</text>
-<text x="961" y="60" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end" class="muted">REV 2026.12.22</text>
+<text x="961" y="60" font-family="ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="400" text-anchor="end" class="muted">REV 2026.12.23</text>
 <line x1="24" y1="82" x2="961" y2="82" class="rule-s"/>
 <line x1="24" y1="85" x2="961" y2="85" class="rule-f"/>
 <text x="430" y="114" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="start" class="fg" letter-spacing="2.5">FEATURES</text><line x1="430" y1="122" x2="961" y2="122" class="rule-s"/>
